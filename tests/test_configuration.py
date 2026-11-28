@@ -116,7 +116,6 @@ def test_parse_settings(contents: dict[str, str], expected: Settings) -> None:
     assert parse_settings(contents) == expected
 
 
-
 @pytest.mark.parametrize(('contents', 'expected'), [
     # Unknown settings.
     pytest.param(
@@ -215,9 +214,6 @@ def test_parse_profiles(contents: dict[str, dict[str, str]], expected: list[Prof
     assert actual == expected
 
 
-
-
-
 @pytest.mark.parametrize(('contents', 'expected'), [
     # Empty profile.
     pytest.param(
@@ -303,10 +299,6 @@ def test_parse_profiles_invalid_regex(key: str, pattern: str) -> None:
         parse_profiles({SAMPLE_PROFILE_NAME: {**OLD_REGIME_CONTENTS, key: pattern}})
 
     assert str(exc_info.value) == expected
-
-
-
-
 
 
 @pytest.mark.parametrize(('contents', 'expected_settings', 'expected_profiles'), [

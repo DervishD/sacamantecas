@@ -24,11 +24,11 @@ from sacamantecas import (
     save_results,
     SkimmingError,
 )
-from tests.test_parsers import BASE_STRING
 
 if TYPE_CHECKING:
     from sacamantecas import SkimResults, Url
 
+BASE_STRING = 'ÑábCE XÜç42'
 
 URL_A = 'xx://host.domain_a.tld/a'
 URL_A_PATTERN = re.compile(re.escape(URL_A))

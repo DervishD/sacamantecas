@@ -253,22 +253,22 @@ def test_source_without_file_name_is_rejected(source: str) -> None:
     pytest.param(
         [URL_C, URL_A, URL_B],
         [URL_C, URL_A, URL_B],
-        id='distinct-keep-source-order',
+        id='keep_source_order',
     ),
     pytest.param(
         [URL_A, URL_A, URL_B],
         [URL_A, URL_B],
-        id='adjacent-duplicates',
+        id='adjacent_duplicates',
     ),
     pytest.param(
         [URL_C, URL_B, URL_C, URL_A, URL_B],
         [URL_C, URL_B, URL_A],
-        id='several-duplicates-keeps-first-position',
+        id='dupes_keep_first_position',
     ),
     pytest.param(
         [URL_A, URL_A.upper()],
         [URL_A, URL_A.upper()],
-        id='letter-case-matters',
+        id='letter_case_matters',
     ),
 ])
 # pylint: disable-next=unused-variable
@@ -1709,11 +1709,11 @@ def test_spreadsheet_gateway_get_urls_missing_file(tmp_path: Path, source_path: 
 @pytest.mark.parametrize('row_number', [
     pytest.param(
         None,
-        id='missing-row-number',
+        id='missing_row_number',
     ),
     pytest.param(
         0,
-        id='less-than-one-row-number',
+        id='less_than_one_row_number',
     ),
 ])
 # pylint: disable-next=unused-variable
