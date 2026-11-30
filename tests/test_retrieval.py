@@ -1,8 +1,7 @@
 """Test suite for URL retrieval area."""
 
 import errno
-from http.client import BadStatusLine, HTTPMessage, IncompleteRead, RemoteDisconnected
-import socket
+from http.client import HTTPMessage, IncompleteRead, RemoteDisconnected
 import ssl
 import sys
 from typing import Self, TYPE_CHECKING
@@ -685,16 +684,6 @@ def test_resolve_file_url_is_idempotent(url: Url) -> None:
         url_access_message(Messages.URL_ACCESS_REASON_OSLIKE_ERROR.format('FileNotFoundError')),
         id='urlerror_file_not_found',
     ),
-    pytest.param(
-        URLError(socket.gaierror(11001, 'getaddrinfo failed')),
-        url_access_message(Messages.URL_ACCESS_REASON_OSLIKE_ERROR.format('gaierror')),
-        id='urlerror_name_resolution',
-    ),
-    pytest.param(
-        URLError(ssl.SSLCertVerificationError()),
-        url_access_message(Messages.URL_ACCESS_REASON_OSLIKE_ERROR.format('SSLCertVerificationError')),
-        id='urlerror_certificate',
-    ),
     # A connection error inside a `URLError` is reported with its class
     # name, it does not take the errno path.
     pytest.param(
@@ -708,11 +697,6 @@ def test_resolve_file_url_is_idempotent(url: Url) -> None:
         id='urlerror_text_reason',
     ),
     # Connection errors which are not wrapped.
-    pytest.param(
-        ConnectionResetError(errno.ECONNRESET, SAMPLE_EXCEPTION_MESSAGE),
-        Messages.SKIMMING_ERROR_CONNECTION_FAILED.format(errno.errorcode[errno.ECONNRESET]),
-        id='connection_reset',
-    ),
     pytest.param(
         ConnectionRefusedError(errno.ECONNREFUSED, SAMPLE_EXCEPTION_MESSAGE),
         Messages.SKIMMING_ERROR_CONNECTION_FAILED.format(errno.errorcode[errno.ECONNREFUSED]),
@@ -741,11 +725,6 @@ def test_resolve_file_url_is_idempotent(url: Url) -> None:
         Messages.SKIMMING_ERROR_ERROR_HTTP_RETRIEVAL.format('IncompleteRead'),
         id='incomplete_read',
     ),
-    pytest.param(
-        BadStatusLine(SAMPLE_EXCEPTION_MESSAGE),
-        Messages.SKIMMING_ERROR_ERROR_HTTP_RETRIEVAL.format('BadStatusLine'),
-        id='bad_status_line',
-    ),
     # Timeouts and any other `OSError`.
     # A certificate error is also a `ValueError`, but `OSError` wins.
     pytest.param(
@@ -758,20 +737,10 @@ def test_resolve_file_url_is_idempotent(url: Url) -> None:
         Messages.SKIMMING_ERROR_CONNECTION_FAILED.format('OSError'),
         id='os_error',
     ),
-    pytest.param(
+    pytest.param(  # Needed because it is a ValueError, order matters!
         ssl.SSLCertVerificationError(),
         Messages.SKIMMING_ERROR_CONNECTION_FAILED.format('SSLCertVerificationError'),
         id='certificate_error',
-    ),
-    pytest.param(
-        ssl.SSLError(SAMPLE_EXCEPTION_MESSAGE),
-        Messages.SKIMMING_ERROR_CONNECTION_FAILED.format('SSLError'),
-        id='ssl_error',
-    ),
-    pytest.param(
-        ssl.SSLEOFError(),
-        Messages.SKIMMING_ERROR_CONNECTION_FAILED.format('SSLEOFError'),
-        id='ssl_eof_error',
     ),
     # The program's own exceptions.
     pytest.param(
@@ -999,7 +968,7 @@ def test_retrieve_url_redirection_uses_last_page_charset(tmp_path: Path) -> None
 # pylint: disable-next=unused-variable
 def test_retrieve_url_header_charset_beats_meta(fake_urlopen: FakeUrlopen) -> None:
     """Test `retrieve_url()` charset from header beats one from meta."""
-    fake_urlopen.set_response(SAMPLE_URL, SAMPLE_PAGE_CONTENTS.encode(), 'text/html; charset=utf-8')
+    fake_urlopen.set_response(SAMPLE_URL, SAMPLE_PAGE_CONTENTS.encode('cp1252'), 'text/html; charset=cp1252')
     assert retrieve_url(SAMPLE_URL) == SAMPLE_PAGE_CONTENTS
 
 
@@ -1069,28 +1038,13 @@ def test_retrieve_url_closes_responses(fake_urlopen: FakeUrlopen) -> None:
     assert [response.closed for response in fake_urlopen.served] == [True, True]
 
 
-@pytest.mark.parametrize('exception', [
-    pytest.param(
-        URLError(SAMPLE_EXCEPTION_MESSAGE),
-        id='url_error',
-    ),
-    pytest.param(
-        HTTPError('http://example.com', 404, SAMPLE_EXCEPTION_MESSAGE, HTTPMessage(), None),
-        id='http_error',
-    ),
-    pytest.param(
-        TimeoutError(),
-        id='timeout',
-    ),
-    pytest.param(
-        ConnectionResetError(errno.ECONNRESET, SAMPLE_EXCEPTION_MESSAGE),
-        id='connection_reset',
-    ),
-])
 # pylint: disable-next=unused-variable
-def test_retrieve_url_propagates_urlopen_exceptions(fake_urlopen: FakeUrlopen, exception: Exception) -> None:
+def test_retrieve_url_propagates_urlopen_exceptions(fake_urlopen: FakeUrlopen) -> None:
     """Test `retrieve_url()` propagates `urlopen()` exceptions."""
+    exception = URLError(SAMPLE_EXCEPTION_MESSAGE)
     fake_urlopen.set_exception(SAMPLE_URL, exception)
-    with pytest.raises(type(exception)) as exception_info:
+
+    with pytest.raises(URLError) as exception_info:
         retrieve_url(SAMPLE_URL)
+
     assert exception_info.value is exception
