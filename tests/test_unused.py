@@ -28,10 +28,20 @@ class UsageTrackerAuditor(ast.NodeVisitor):
         self.within_classdef = False
 
     def visit_Assign(self, node: ast.Assign) -> None:  # pylint: disable=invalid-name
-        """Mark class attribute definitions for further processing."""
+        """Mark class attributes for further processing."""
         if self.within_classdef:
             for target in node.targets:
                 self.unused_attributes.add(cast('ast.Name', target).id)
+            self.within_attributedef = True
+            self.generic_visit(node.value)
+            self.within_attributedef = False
+        else:
+            self.generic_visit(node)
+
+    def visit_AnnAssign(self, node: ast.AnnAssign) -> None:  # pylint: disable=invalid-name
+        """Mark annotated class attributes for further processing."""
+        if self.within_classdef and node.value is not None:
+            self.unused_attributes.add(cast('ast.Name', node.target).id)
             self.within_attributedef = True
             self.generic_visit(node.value)
             self.within_attributedef = False
