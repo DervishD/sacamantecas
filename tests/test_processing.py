@@ -627,7 +627,7 @@ def test_get_parser_configures_parser(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_get_parser_matches_part_of_url() -> None:
     """Test `get_parser()` accepts a partially matching pattern."""
     parser = BaseParser()
-    profiles = (Profile('Mock profile', re.compile(re.escape(URL_A.partition('.')[0])), parser, {}),)
+    profiles = (Profile('Mock profile', re.compile(re.escape(URL_A.split('.')[1])), parser, {}),)
 
     assert get_parser(URL_A, profiles) is parser
 
