@@ -2037,6 +2037,13 @@ def test_spreadsheet_gateway_sink_columns(
         id='equals_sign',
     ),
     pytest.param(
+        '#N/A',
+        id='error_literal',
+    ),
+    # NOTE: the next rows currently pass because the `openpyxl` library
+    # already stores such values as text. They are kept on purpose, in
+    # case it ever starts inferring formulas from them.
+    pytest.param(
         f'+{SAMPLE_VALUE}',
         id='plus_sign',
     ),
@@ -2047,10 +2054,6 @@ def test_spreadsheet_gateway_sink_columns(
     pytest.param(
         f'@{SAMPLE_VALUE}',
         id='at_sign',
-    ),
-    pytest.param(
-        '#N/A',
-        id='error_literal',
     ),
 ])
 # pylint: disable-next=unused-variable
