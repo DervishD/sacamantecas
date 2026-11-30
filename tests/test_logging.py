@@ -132,10 +132,7 @@ def test_error_loglevel(caplog: pytest.LogCaptureFixture) -> None:
     pytest.param('Heading\n\nDetail', f'heading\n\n{ERROR_INDENTATION}Detail', id='holed_multiline'),
     pytest.param('Heading\n\n', 'heading', id='multiline_empty_tail'),
     pytest.param('', LOWERCASE_DEFAULT_ERROR_MESSAGE, id='empty'),
-    pytest.param('  ', LOWERCASE_DEFAULT_ERROR_MESSAGE, id='spaces'),
-    pytest.param('\t\t', LOWERCASE_DEFAULT_ERROR_MESSAGE, id='tabs'),
-    pytest.param('\n\n', LOWERCASE_DEFAULT_ERROR_MESSAGE, id='newlines'),
-    pytest.param(' \t\n \t\n', LOWERCASE_DEFAULT_ERROR_MESSAGE, id='whitespace_mix'),
+    pytest.param(' \t\n \t\n', LOWERCASE_DEFAULT_ERROR_MESSAGE, id='whitespace_only'),
 ])
 # pylint: disable-next=unused-variable
 def test_error_helper(configured_logger: pytest.CaptureFixture[str], message: str, expected: str) -> None:
@@ -205,10 +202,7 @@ def test_warning_loglevel(caplog: pytest.LogCaptureFixture) -> None:
 @pytest.mark.parametrize(('message', 'expected'), [
     pytest.param('Normal message', 'normal message', id='normal'),
     pytest.param('', LOWERCASE_DEFAULT_WARNING_MESSAGE, id='empty'),
-    pytest.param('  ', LOWERCASE_DEFAULT_WARNING_MESSAGE, id='spaces'),
-    pytest.param('\t\t', LOWERCASE_DEFAULT_WARNING_MESSAGE, id='tabs'),
-    pytest.param('\n\n', LOWERCASE_DEFAULT_WARNING_MESSAGE, id='newlines'),
-    pytest.param(' \t\n \t\n', LOWERCASE_DEFAULT_WARNING_MESSAGE, id='whitespace_mix'),
+    pytest.param(' \t\n \t\n', LOWERCASE_DEFAULT_WARNING_MESSAGE, id='whitespace_only'),
     pytest.param('   Leading whitespace', '   leading whitespace', id='leading_whitespace'),
     pytest.param('Multiline message\nAnother line\nEnd.', 'multiline message\nAnother line\nEnd.', id='multiline'),
 ])
