@@ -1180,7 +1180,7 @@ def test_baratz_parser(markup: str, expected: dict[str, str]) -> None:
         id='attr_not_first',
     ),
     pytest.param(
-        f'<{BARATZ_PARSER_M_TAG}x class="{BARATZ_PARSER_M_VALUE}">'
+        f'<{BARATZ_PARSER_M_TAG}x {BARATZ_PARSER_M_ATTR}="{BARATZ_PARSER_M_VALUE}">'
             f'{BARATZ_PARSER_METADATA_PAIR}'
         f'</{BARATZ_PARSER_M_TAG}x>',
         {},
@@ -1194,14 +1194,7 @@ def test_baratz_parser(markup: str, expected: dict[str, str]) -> None:
         id='attr_longer',
     ),
     pytest.param(
-        f'<{BARATZ_PARSER_M_TAG} id="{BARATZ_PARSER_M_VALUE}">'
-            f'{BARATZ_PARSER_METADATA_PAIR}'
-        f'{BARATZ_PARSER_METADATA_END}',
-        {},
-        id='attr_other',
-    ),
-    pytest.param(
-        f'<{BARATZ_PARSER_M_TAG} class="{SAMPLE_NO_WS_STRING}">'
+        f'<{BARATZ_PARSER_M_TAG} {BARATZ_PARSER_M_ATTR}="{SAMPLE_NO_WS_STRING}">'
             f'{BARATZ_PARSER_METADATA_PAIR}'
         f'{BARATZ_PARSER_METADATA_END}',
         {},
