@@ -5,18 +5,14 @@ from sacamantecas import is_url, lowercase_first_letter, Url
 
 
 @pytest.mark.parametrize('url', [
-    pytest.param('http://', id='http'),
-    pytest.param('https://', id='https'),
-    pytest.param('ftp://', id='ftp'),
-    pytest.param('file:///C:/x', id='file'),
-    pytest.param('HTTP://', id='uppercase'),
-    pytest.param('HtTp://', id='mixed_case'),
+    pytest.param('abcd://', id='baseline'),
+    pytest.param('ABCD://', id='uppercase'),
     pytest.param('ab://', id='two_chars_scheme'),
-    pytest.param('a+bc://', id='plus_sign'),
-    pytest.param('a1bc://', id='digit'),
-    pytest.param('a.bc://', id='period'),
-    pytest.param('a-bc://', id='hyphen'),
-    pytest.param('http:// shape only', id='http_shape'),
+    pytest.param('a+cd://', id='plus_sign'),
+    pytest.param('a1cd://', id='digit'),
+    pytest.param('a.cd://', id='period'),
+    pytest.param('a-cd://', id='hyphen'),
+    pytest.param('abcd:// shape only', id='shape_only'),
 ])
 # pylint: disable-next=unused-variable
 def test_is_url_accepts(url: Url) -> None:
@@ -25,19 +21,20 @@ def test_is_url_accepts(url: Url) -> None:
 
 
 @pytest.mark.parametrize('url', [
-    pytest.param('\u017ftp://', id='non_ASCII_F'),
-    pytest.param('\u212attp://x', id='non_ASCII_K'),
-    pytest.param('ht\u017fp://x', id='non_ASCII_mid'),
-    pytest.param('h://foo', id='short_scheme'),
-    pytest.param('H://foo', id='short_upper_scheme'),
+    pytest.param('\u017fbcd://', id='non_ascii_first'),
+    pytest.param('a\u017fcd://', id='non_ascii_mid'),
+    pytest.param('a://foo', id='short_scheme'),
     pytest.param('C:\\dir\\file.ext', id='drive_and_path'),
-    pytest.param('http:/x', id='one_slash'),
-    pytest.param('http//x', id='no_colon'),
+    pytest.param('abcd:/x', id='one_slash'),
+    pytest.param('abcd//x', id='no_colon'),
     pytest.param('://x', id='no_scheme'),
-    pytest.param('1http://x', id='leading_digit'),
-    pytest.param('-http://x', id='leading_hyphen'),
-    pytest.param(' http://', id='leading_whitespace'),
-    pytest.param('see http://x', id='embedded_url'),
+    pytest.param('1bcd://x', id='leading_digit'),
+    pytest.param('-bcd://x', id='leading_hyphen'),
+    pytest.param(' abcd://', id='leading_whitespace'),
+    pytest.param('+bcd://x', id='leading_plus'),
+    pytest.param('.bcd://x', id='leading_period'),
+    pytest.param('ab_cd://x', id='underscore_in_scheme'),
+    pytest.param('see abcd://x', id='embedded_url'),
     pytest.param('', id='empty_url'),
 ])
 # pylint: disable-next=unused-variable
