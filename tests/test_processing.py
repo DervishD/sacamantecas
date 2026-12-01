@@ -33,6 +33,7 @@ BASE_STRING = 'ÑábCE XÜç42'
 URL_A = 'xx://host.domain_a.tld/a'
 URL_A_PATTERN = re.compile(re.escape(URL_A))
 URL_B = 'xx://host.domain_b.tld/b'
+URL_B_PATTERN = re.compile(re.escape(URL_B))
 URL_C = 'xx://host.domain_c.tld/c'
 SOURCE = 'a_source_label'
 
@@ -582,6 +583,33 @@ def test_get_parser_configures_parser(monkeypatch: pytest.MonkeyPatch) -> None:
 
     assert get_parser(URL_A, profiles) is parser
     assert configure_calls == [parser_config]
+
+
+# pylint: disable-next=unused-variable
+def test_get_parser_reconfigures_shared_parser(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Test `get_parser()` reconfigures a reused parser.
+
+    Profiles with the same parser type share a single parser instance so
+    every call must configure it again but with the matching profile's
+    configuration, not with that of the previous call.
+    """
+    # `BaseParser` supports no parameters, so each call to `configure()`
+    # would discard the configurations used below.
+    sample_key = 'parameter_key'
+
+    monkeypatch.setattr(BaseParser, 'PARAMETERS', {sample_key})
+    parser = BaseParser()
+    config_a: ParserConfig = {sample_key: re.compile('value_a')}
+    config_b: ParserConfig = {sample_key: re.compile('value_b')}
+    profiles = (
+        Profile('Profile A', URL_A_PATTERN, parser, config_a),
+        Profile('Profile B', URL_B_PATTERN, parser, config_b),
+    )
+
+    assert get_parser(URL_A, profiles) is parser
+    assert parser.config == config_a
+    assert get_parser(URL_B, profiles) is parser
+    assert parser.config == config_b
 
 
 # pylint: disable-next=unused-variable
