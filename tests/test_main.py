@@ -314,82 +314,70 @@ def test_main_failed_gateway_keeps_going(monkeypatch: pytest.MonkeyPatch) -> Non
     assert mock_save_results.calls == [((working_gateway, SKIM_RESULTS), {})]
 
 
-@pytest.mark.parametrize(('urls', 'results'), [
+HEAD_EVENTS = [
+    (Messages.LOADING_INIFILE.format(Paths.INIFILE), 0),
+    ('load_inifile', 1),
+    (Messages.PROCESSING_GATEWAY.format(SAMPLE_SOURCE), 0),
+    (Messages.STEP_LOADING_URLS, 1),
+    ('collect_urls', 2),
+]
+
+
+@pytest.mark.parametrize(('urls', 'results', 'expected_events'), [
     pytest.param(
         COLLECTED_URLS,
         SKIM_RESULTS,
+        [
+            *HEAD_EVENTS,
+            (Messages.STEP_PROCESSING_URLS, 1),
+            ('process_urls', 2),
+            (Messages.STEP_SAVING_RESULTS, 1),
+            ('save_results', 2),
+        ],
         id='full_run',
     ),
     pytest.param(
         [],
         {},
+        HEAD_EVENTS,
         id='no_urls',
     ),
     pytest.param(
         COLLECTED_URLS,
         {},
+        [
+            *HEAD_EVENTS,
+            (Messages.STEP_PROCESSING_URLS, 1),
+            ('process_urls', 2),
+        ],
         id='no_results',
     ),
 ])
 # pylint: disable-next=unused-variable
-def test_main_messages(
+def test_main_output(
     monkeypatch: pytest.MonkeyPatch,
-    caplog: pytest.LogCaptureFixture,
     urls: list[str],
-    results: dict[str, dict[str, str]],
+    results: SkimResults,
+    expected_events: list[tuple[str, int]],
 ) -> None:
-    """Test `main()` output messages.
+    """Test `main()` output messages and their indentation.
 
     It should announce the INI file first, then the source. After that,
     the label of the URL collection step is always shown, the processing
     and the saving labels appear only if their steps run.
-    """
-    process_urls_called = bool(urls)
-    save_results_called = process_urls_called and bool(results)
-    gateway = StubGateway(SAMPLE_SOURCE)
 
-    mock_load_inifile = MockFunction(retval=(SAMPLE_SETTINGS, SAMPLE_PROFILES))
-    mock_parse_arguments = MockFunction(retval=[gateway])
-    mock_collect_urls = MockFunction(retval=urls)
-    mock_process_urls = MockFunction(retval=results)
-    mock_save_results = MockFunction(retval=True)
-    monkeypatch.setattr(sacamantecas.logger, 'propagate', True)
-    monkeypatch.setattr('sacamantecas.program_settings', Settings())
-    monkeypatch.setattr('sacamantecas.load_inifile', mock_load_inifile)
-    monkeypatch.setattr('sacamantecas.parse_arguments', mock_parse_arguments)
-    monkeypatch.setattr('sacamantecas.collect_urls', mock_collect_urls)
-    monkeypatch.setattr('sacamantecas.process_urls', mock_process_urls)
-    monkeypatch.setattr('sacamantecas.save_results', mock_save_results)
-
-    caplog.set_level(logging.INFO)
-
-    UNDECORATED_MAIN(*SAMPLE_ARGUMENTS)
-
-    messages = [message.strip() for message in caplog.messages if message.strip()]
-    assert messages[:2] == [
-        Messages.LOADING_INIFILE.format(Paths.INIFILE),
-        Messages.PROCESSING_GATEWAY.format(SAMPLE_SOURCE),
-    ]
-    assert Messages.STEP_LOADING_URLS in messages
-    assert (Messages.STEP_PROCESSING_URLS in messages) is process_urls_called
-    assert (Messages.STEP_SAVING_RESULTS in messages) is save_results_called
-
-
-# pylint: disable-next=unused-variable
-def test_main_indentation(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Indent the output of each step below its label, and end unindented.
-
-    Each step label is logged one level in from the source line, and the work
-    of the step runs one level deeper. The INI loading is indented under its
-    own line, and the indentation is back at zero when the source is done.
+    Each step label is logged one level in from the source line, and the
+    work of the step runs one level deeper. The INI loading is indented
+    under its own line, and the indentation is back at zero when the
+    source is done.
     """
     gateway = StubGateway(SAMPLE_SOURCE)
 
     timeline = IndentationTimeline()
     mock_load_inifile = timeline.mock_function('load_inifile', (SAMPLE_SETTINGS, SAMPLE_PROFILES))
     mock_parse_arguments = MockFunction(retval=[gateway])
-    mock_collect_urls = timeline.mock_function('collect_urls', COLLECTED_URLS)
-    mock_process_urls = timeline.mock_function('process_urls', SKIM_RESULTS)
+    mock_collect_urls = timeline.mock_function('collect_urls', urls)
+    mock_process_urls = timeline.mock_function('process_urls', results)
     mock_save_results = timeline.mock_function('save_results', retval=True)
     monkeypatch.setattr(sacamantecas.logger, 'indent', timeline.indent)
     monkeypatch.setattr(sacamantecas.logger, 'dedent', timeline.dedent)
@@ -403,15 +391,34 @@ def test_main_indentation(monkeypatch: pytest.MonkeyPatch) -> None:
 
     UNDECORATED_MAIN(*SAMPLE_ARGUMENTS)
 
-    assert timeline.events == [
-        (Messages.LOADING_INIFILE.format(Paths.INIFILE), 0),
-        ('load_inifile', 1),
-        (Messages.PROCESSING_GATEWAY.format(SAMPLE_SOURCE), 0),
-        (Messages.STEP_LOADING_URLS, 1),
-        ('collect_urls', 2),
-        (Messages.STEP_PROCESSING_URLS, 1),
-        ('process_urls', 2),
-        (Messages.STEP_SAVING_RESULTS, 1),
-        ('save_results', 2),
-    ]
+    assert timeline.events == expected_events
     assert not timeline.level
+
+
+# pylint: disable-next=unused-variable
+def test_main_log_output(monkeypatch: pytest.MonkeyPatch, caplog: pytest.LogCaptureFixture) -> None:
+    """Test `main()` messages reach the log through the real logger.
+
+    The order, labels and indentation of the messages are tested in
+    `test_main_output()` with a mocked logger. Here only what actually
+    comes out of the logger is checked.
+    """
+    gateway = StubGateway(SAMPLE_SOURCE)
+    monkeypatch.setattr(sacamantecas.logger, 'propagate', True)
+    monkeypatch.setattr('sacamantecas.program_settings', Settings())
+    monkeypatch.setattr('sacamantecas.load_inifile', MockFunction(retval=(SAMPLE_SETTINGS, SAMPLE_PROFILES)))
+    monkeypatch.setattr('sacamantecas.parse_arguments', MockFunction(retval=[gateway]))
+    monkeypatch.setattr('sacamantecas.collect_urls', MockFunction(retval=COLLECTED_URLS))
+    monkeypatch.setattr('sacamantecas.process_urls', MockFunction(retval=SKIM_RESULTS))
+    monkeypatch.setattr('sacamantecas.save_results', MockFunction(retval=True))
+    caplog.set_level(logging.INFO)
+
+    UNDECORATED_MAIN(*SAMPLE_ARGUMENTS)
+
+    assert [message.strip() for message in caplog.messages if message.strip()] == [
+        Messages.LOADING_INIFILE.format(Paths.INIFILE),
+        Messages.PROCESSING_GATEWAY.format(SAMPLE_SOURCE),
+        Messages.STEP_LOADING_URLS,
+        Messages.STEP_PROCESSING_URLS,
+        Messages.STEP_SAVING_RESULTS,
+    ]
