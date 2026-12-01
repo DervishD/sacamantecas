@@ -11,7 +11,15 @@ This project versioning scheme complies with the `Python Packaging Authority` [v
 - Include `CHANGELOG.md` and `README.md` in released ZIP file
 - Add `legion` dependency
 - Improve (vastly) program output
-- Improve unit tests
+- Rewrite unit tests
+- Fix a myriad of small, unimportant bugs which did not affect normal usage, to
+  make the program much more robust
+- Support very weird `file://` URL shapes
+- Support new settings in the INI file. For now, only the maximum number of URL
+  redirection hops when retrieving URL contents (in `max_url_redirections`, by
+  default it is `5` hops) and the maximum number of seconds to wait for contents
+  to arrive from an URL before timing-out (in `url_retrieval_timeout_seconds`,
+  by default it is `30` seconds). They are not mandatory.
 
 
 ## [5.4.0] 2026-02-21
