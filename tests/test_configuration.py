@@ -2,7 +2,7 @@
 
 from pathlib import Path
 import re
-from typing import NoReturn
+from typing import NamedTuple, NoReturn
 
 import pytest
 
@@ -16,12 +16,21 @@ from sacamantecas import (
     parse_profiles,
     parse_settings,
     ParserConfig,
+    Paths,
     ProfileError,
     Settings,
     SettingsError,
+    Url,
 )
 
 type ProfileSummary = tuple[str, re.Pattern[str], type[BaseParser], ParserConfig]
+
+class ShippedProfile(NamedTuple):
+    """Expected profile of the INI file shipped with the program."""
+
+    name: str
+    parser_type: type[BaseParser]
+    sample_url: Url
 
 
 SAMPLE_K = 'sample_k'
@@ -85,6 +94,14 @@ BARATZ_INI = (
 SETTINGS_INI = (
     'url_retrieval_timeout_seconds = 7\n'
     'max_url_redirections = 3\n'
+)
+
+# Keep the order of the INI file: the first matching profile wins.
+SHIPPED_PROFILES = (
+    ShippedProfile('municipal', BaratzParser, 'https://bibliotecasespecializadas.madrid.es/'),
+    ShippedProfile('ceres', OldRegimeParser, 'https://ceres.mcu.es/'),
+    ShippedProfile('bne', BaratzParser, 'https://catalogo.bne.es/'),
+    ShippedProfile('villa', OldRegimeParser, 'https://catalogoarchivo.madrid.es/'),
 )
 
 
@@ -480,3 +497,31 @@ def test_load_inifile_open_errors(
         load_inifile(inifile_path)
 
     assert str(exc_info.value) == expected.format(inifile_path)
+
+
+# pylint: disable-next=unused-variable
+def test_shipped_inifile() -> None:
+    """Test the INI file shipped with the program can be loaded.
+
+    The profiles must keep the order they have in the file, because the
+    first profile whose URL pattern matches is the one used.
+    """
+    _, profiles = load_inifile(Paths.INIFILE)
+
+    assert [(profile.name, type(profile.parser)) for profile in profiles] == [
+        (expected.name, expected.parser_type) for expected in SHIPPED_PROFILES
+    ]
+
+
+@pytest.mark.parametrize(('url', 'expected_name'), [
+    pytest.param(expected.sample_url, expected.name, id=expected.name) for expected in SHIPPED_PROFILES
+])
+# pylint: disable-next=unused-variable
+def test_shipped_inifile_routing(url: Url, expected_name: str) -> None:
+    """Test every profile in the shipped INI file matches properly.
+
+    It should match its own catalogue **only**.
+    """
+    _, profiles = load_inifile(Paths.INIFILE)
+
+    assert [profile.name for profile in profiles if profile.url_pattern.search(url)] == [expected_name]
