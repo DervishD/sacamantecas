@@ -91,6 +91,9 @@ ignore = ["CPY001", "D203", "D213"]
 [tool.ruff.lint.flake8-quotes]
 inline-quotes = "single"
 
+[tool.ruff.lint.pycodestyle]
+max-doc-length = 72
+
 [tool.ruff.lint.isort]
 combine-as-imports = true
 force-sort-within-sections = true
