@@ -1606,10 +1606,10 @@ def retrieval_error_message(exc: Exception) -> str | None:  # ruff: ignore[C901,
         case URLError():
             reason = Messages.URL_ACCESS_REASON_UNEXPECTED_ERROR
             message = Messages.SKIMMING_ERROR_URL_ACCESS.format(reason)
-        # Apparently, 'HTTPException', 'ConnectionError' and the subclasses
-        # are masked or wrapped by 'urllib', and documentation is not very
-        # informative. So, just in case something weird happen, it is better
-        # to handle these exception types here as well.
+        # Apparently, 'HTTPException', 'ConnectionError' and the derived
+        # subclasses are masked or wrapped by 'urllib' and documentation
+        # is not very informative. So, just in case something unexpected
+        # happen, it is better to handle these exception types here.
         case ConnectionError(errno=errno_value) if isinstance(errno_value, int) and errno_value in errno.errorcode:
             message = Messages.SKIMMING_ERROR_CONNECTION_FAILED.format(errno.errorcode[errno_value])
         case ConnectionError():
