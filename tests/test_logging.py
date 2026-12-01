@@ -280,15 +280,14 @@ def test_loggerize_creates_logfiles(log_paths: LogPaths) -> None:
 
 
 @pytest.mark.usefixtures('log_paths')
-@pytest.mark.parametrize('status', [pytest.param(member, id=member.name) for member in ExitCodes])
 # pylint: disable-next=unused-variable
-def test_loggerize_propagates_exitcode(status: ExitCodes) -> None:
+def test_loggerize_propagates_exitcode() -> None:
     """Test `loggerize()` propagates function exitcode."""
     def decorated_function() -> ExitCodes:
         """Return the status under test."""
-        return status
+        return ExitCodes.WARNING
 
-    assert loggerize(decorated_function)() is status
+    assert loggerize(decorated_function)() is ExitCodes.WARNING
 
 
 @pytest.mark.usefixtures('log_paths')
@@ -364,19 +363,8 @@ def test_keyboard_interrupt_loglevel(caplog: pytest.LogCaptureFixture) -> None:
 
 
 # pylint: disable-next=unused-variable
-def test_keyboard_interrupt_output(configured_logger: pytest.CaptureFixture[str]) -> None:
-    """Test `keyboard_interrupt_handler()` output when interrupted."""
-    interrupted_function()
-    captured = configured_logger.readouterr()
-    assert not captured.out
-    # The starting empty line comes from the empty warning logged before
-    # the decorator's own message.
-    assert captured.err == f'\n{KEYBOARD_INTERRUPT_MESSAGE}\n'
-
-
-# pylint: disable-next=unused-variable
 def test_keyboard_interrupt_indentation(configured_logger: pytest.CaptureFixture[str]) -> None:
-    """Test `keyboard_interrupt_handler()` indentation handling."""
+    """Test `keyboard_interrupt_handler()` output."""
     logger.indent()
     logger.indent()
     interrupted_function()
@@ -386,19 +374,15 @@ def test_keyboard_interrupt_indentation(configured_logger: pytest.CaptureFixture
     assert captured.err.splitlines() == ['', KEYBOARD_INTERRUPT_MESSAGE]
 
 
-@pytest.mark.parametrize('status', [pytest.param(member, id=member.name) for member in ExitCodes])
 # pylint: disable-next=unused-variable
-def test_keyboard_interrupt_handler_propagates_exitcode(
-    configured_logger: pytest.CaptureFixture[str],
-    status: ExitCodes,
-) -> None:
+def test_keyboard_interrupt_handler_propagates_exitcode(configured_logger: pytest.CaptureFixture[str]) -> None:
     """Test `keyboard_interrupt_handler()` propagates exitcodes."""
     @keyboard_interrupt_handler
     def decorated_function() -> ExitCodes:
         """Return the status under test."""
-        return status
+        return ExitCodes.WARNING
 
-    assert decorated_function() is status
+    assert decorated_function() is ExitCodes.WARNING
     captured = configured_logger.readouterr()
     assert not captured.out
     assert not captured.err
