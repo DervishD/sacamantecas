@@ -1,4 +1,4 @@
-"""Generate project metadata and dump it to `about.py`."""  # noqa: INP001
+"""Generate project metadata and dump it to `about.py`."""  # ruff: ignore[INP001]
 from pathlib import Path
 import sys
 from textwrap import dedent

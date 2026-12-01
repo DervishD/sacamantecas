@@ -3,7 +3,7 @@
 Build program executable for `Win32` in a virtual environment and pack
 it, together with the corresponding `.ini` file and other assets, in a
 `.zip` bundle for distribution.
-"""  # noqa: INP001
+"""  # ruff: ignore[INP001]
 import contextlib
 import os
 from pathlib import Path

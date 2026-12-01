@@ -1,4 +1,4 @@
-"""Dump contents of provided URL to text file. Crudely."""  # noqa: INP001
+"""Dump contents of provided URL to text file. Crudely."""  # ruff: ignore[INP001]
 from pathlib import Path
 import re
 import sys

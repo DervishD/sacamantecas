@@ -1,4 +1,4 @@
-"""Get the requested value from the project metadata tables."""  # noqa: INP001
+"""Get the requested value from the project metadata tables."""  # ruff: ignore[INP001]
 import sys
 
 from legion import ensure_utf8_output, excepthook, get_project_metadata
@@ -17,7 +17,7 @@ def main(args: list[str]) -> int | str:
     try:
         for key in args[0].split('.'):
             value = value[key]
-        print(value, end='')
+        print(value, end='')  # ruff: ignore[T201]
     except KeyError as exc:
         return f'Metadata key not found: {exc.args[0]!r}'
     return 0
