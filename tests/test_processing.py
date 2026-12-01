@@ -58,7 +58,10 @@ FAILED_URL_EXCEPTION_CASES = [
 
 
 class StubGateway(Gateway):
-    """Minimal concrete gateway with canned URLs and an optional exception."""
+    """Minimal concrete gateway.
+
+    It contains a set of canned URLs and an optional exception.
+    """
 
     def __init__(self, source: str, urls: list[Url] | None = None, exception: Exception | None = None) -> None:
         """Initialize object."""
@@ -67,7 +70,7 @@ class StubGateway(Gateway):
         self.stub_exception = exception
 
     def _get_urls(self) -> list[Url]:
-        """Raise the canned exception, if any, otherwise return the canned URLs."""
+        """Raise the canned exception, if any, or return the URLs."""
         if self.stub_exception is not None:
             raise self.stub_exception
         return list(self.stub_urls)
@@ -321,7 +324,7 @@ def test_process_urls_propagates_other_exceptions(monkeypatch: pytest.MonkeyPatc
         return BaseParser()
 
     def mock_saca_las_mantecas(*_args: object) -> Metadata:
-        """Raise an exception which `process_urls()` is not expected to handle."""
+        """Raise an exception which `process_urls()` will not handle."""
         raise RuntimeError(SAMPLE_MESSAGE)
 
     monkeypatch.setattr('sacamantecas.get_parser', mock_get_parser)

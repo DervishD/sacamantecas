@@ -220,9 +220,11 @@ def test_main_wiring(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_main_gateway_outcomes(monkeypatch: pytest.MonkeyPatch, urls: list[str], results: SkimResults) -> None:
     """Return a warning exit code when a source is not fully processed.
 
-    A source without URLs stops before processing. A source with no results
-    stops before saving. Partial results are still saved, and a failed save
-    is not retried. In every case the exit code is `ExitCodes.WARNING`.
+    A source without URLs stops before processing. A source without any
+    results stops before saving. Partial results are still saved, and a
+    failed save is not retried.
+
+    In every case the exit code is `ExitCodes.WARNING`.
     """
     process_urls_called = bool(urls)
     save_results_called = process_urls_called and bool(results)

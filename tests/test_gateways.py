@@ -762,7 +762,10 @@ def test_unsupported_gateway_save_metadata_raises() -> None:
 
 # pylint: disable-next=unused-variable
 def test_unsupported_gateway_private_save_metadata_is_not_implemented() -> None:
-    """Test that the unsupported gateway's private save method is a guard."""
+    """Test that the unsupported gateway's private save method raises.
+
+    It is a guard, so it has to raise a `NotImplementedError`.
+    """
     gateway = UnsupportedGateway(SOURCE_STEM)
 
     with pytest.raises(NotImplementedError):

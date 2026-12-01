@@ -106,7 +106,10 @@ class FakeUrlopen:
 @pytest.fixture(name='set_settings', autouse=True)
 # pylint: disable-next=unused-variable
 def set_settings_fixture(monkeypatch: pytest.MonkeyPatch) -> Callable[..., None]:
-    """Install the test settings and return a function to override some of them."""
+    """Install the test settings allowing overrides.
+
+    Return a function allowing to override some of them.
+    """
     program_module = sys.modules[retrieve_url.__module__]
 
     def set_settings(**overrides: int) -> None:
@@ -381,7 +384,10 @@ def test_get_redirected_url(contents: str, expected: Url | None) -> None:
 ])
 # pylint: disable-next=unused-variable
 def test_get_redirected_url_resolves_target(base_url: Url, target: str, expected: Url) -> None:
-    """Test `get_redirected_url()` resolves the target against the base URL."""
+    """Test `get_redirected_url()` resolves the target properly.
+
+    It should be resolved against the base URL.
+    """
     contents = f'<meta http-equiv="refresh" content="0; URL={target}">'.encode('ascii')
     assert get_redirected_url(contents, base_url) == expected
 

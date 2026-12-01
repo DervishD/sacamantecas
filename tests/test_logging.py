@@ -94,7 +94,10 @@ def configured_logger_fixture(capsys: pytest.CaptureFixture[str]) -> Iterator[py
 
 
 def get_logged_messages(caplog: pytest.LogCaptureFixture, exception: Exception) -> list[str]:
-    """Call `log_exception()` with *exception* and return the logged messages."""
+    """Call `log_exception()` with *exception*.
+
+    Return the logged messages.
+    """
     caplog.set_level(logging.DEBUG)
     caplog.clear()
     log_exception(exception)
@@ -323,7 +326,7 @@ def test_loggerize_main_log_contents(log_outputs: LogOutputs) -> None:
 
 # pylint: disable-next=unused-variable
 def test_loggerize_full_log_contents(log_outputs: LogOutputs) -> None:
-    """Test the full log has everything, including the debug messages."""
+    """Test the full log contains all messages, even the debug ones."""
     dependency_lines = [
         f'DEBUG    | loggerize_wrapper() {Debug.DEPENDENCY_BANNER.format(package.replace('==', ' v'))}'
         for package in DEPENDENCIES
@@ -341,7 +344,7 @@ def test_loggerize_full_log_contents(log_outputs: LogOutputs) -> None:
 
 # pylint: disable-next=unused-variable
 def test_loggerize_console_matches_main_log(log_outputs: LogOutputs) -> None:
-    """Test the console shows the same lines as the main log, only through `stdout`."""
+    """Test the console shows the same lines as the main log."""
     assert not log_outputs.console_stderr
     assert log_outputs.console_stdout == log_outputs.main_log
 

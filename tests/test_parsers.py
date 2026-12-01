@@ -352,7 +352,10 @@ def test_commit_branches(
 
 # pylint: disable-next=unused-variable
 def test_commit_reuses_last_key() -> None:
-    """Test that a value without key is stored under the last key found."""
+    """Test that a value without key is stored properly.
+
+    It should be stored under the last key found.
+    """
     parser = BaseParser()
 
     value1, value2 = f'{SAMPLE_V}1', f'{SAMPLE_V}2'
@@ -367,7 +370,10 @@ def test_commit_reuses_last_key() -> None:
 
 # pylint: disable-next=unused-variable
 def test_commit_last_key_follows_latest_key() -> None:
-    """Test that the key reused for a value without key is the latest one."""
+    """Test that the key reused for a value without key is correct.
+
+    It should be the latest one.
+    """
     parser = BaseParser()
 
     key1, key2 = f'{SAMPLE_K}1', f'{SAMPLE_K}2'

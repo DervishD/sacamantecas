@@ -52,7 +52,10 @@ def test_script_run(capsys: pytest.CaptureFixture[str]) -> None:
 
 # pylint: disable-next=unused-variable
 def test_script_hooks(exit_callbacks: list[partial[object]]) -> None:
-    """Test running the module installs the exit and the unhandled exception hooks."""
+    """Test running the module installs the correct hooks.
+
+    It should install the exit and the unhandled exception hooks.
+    """
     with pytest.raises(SystemExit):
         runpy.run_module(PACKAGE_NAME)
 
