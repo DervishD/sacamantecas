@@ -141,25 +141,6 @@ def test_collect_urls_propagates_other_exceptions() -> None:
 
 
 # pylint: disable-next=unused-variable
-def test_process_urls_returns_results(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test `process_urls()` returns the metadata of every URL, in the order of the URLs."""
-
-    def mock_get_parser(*_args: object) -> BaseParser:
-        """Return a parser, whatever the URL."""
-        return BaseParser()
-
-    def mock_saca_las_mantecas(url: Url, *_args: object) -> Metadata:
-        """Return the canned metadata for *url*."""
-        return SAMPLE_METADATA_BY_URL[url]
-
-    monkeypatch.setattr('sacamantecas.get_parser', mock_get_parser)
-    monkeypatch.setattr('sacamantecas.saca_las_mantecas', mock_saca_las_mantecas)
-
-    results = process_urls(list(SAMPLE_METADATA_BY_URL), ())
-    assert list(results.items()) == list(SAMPLE_METADATA_BY_URL.items())
-
-
-# pylint: disable-next=unused-variable
 def test_process_urls_wiring(monkeypatch: pytest.MonkeyPatch) -> None:
     """Test `process_urls()` wires parsers and profiles properly.
 
@@ -183,9 +164,11 @@ def test_process_urls_wiring(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr('sacamantecas.get_parser', mock_get_parser)
     monkeypatch.setattr('sacamantecas.saca_las_mantecas', mock_saca_las_mantecas)
 
-    process_urls(list(SAMPLE_METADATA_BY_URL), SAMPLE_PROFILES)
+    results = process_urls(list(SAMPLE_METADATA_BY_URL), SAMPLE_PROFILES)
+
     assert get_parser_calls == [(url, SAMPLE_PROFILES) for url in SAMPLE_METADATA_BY_URL]
     assert skimming_calls == list(parsers_by_url.items())
+    assert list(results.items()) == list(SAMPLE_METADATA_BY_URL.items())
 
 
 @pytest.mark.parametrize('exception', FAILED_URL_EXCEPTION_CASES)
@@ -348,29 +331,6 @@ def test_process_urls_propagates_other_exceptions(monkeypatch: pytest.MonkeyPatc
 
 
 # pylint: disable-next=unused-variable
-def test_saca_las_mantecas_returns_metadata(monkeypatch: pytest.MonkeyPatch) -> None:
-    """Test `saca_las_mantecas()` returns the obtained metadata."""
-    def mock_retrieve_url(*_args: object) -> str:
-        """Return the mock contents, whatever the URL."""
-        return BASE_STRING
-
-    def mock_feed(*_args: object) -> None:
-        """Do nothing, the parser is not under test."""
-
-    def mock_get_metadata(*_args: object) -> Metadata:
-        """Return the canned metadata."""
-        return SAMPLE_METADATA_BY_URL[URL_A]
-
-    parser = BaseParser()
-    monkeypatch.setattr('sacamantecas.retrieve_url', mock_retrieve_url)
-    monkeypatch.setattr(parser, 'feed', mock_feed)
-    monkeypatch.setattr(parser, 'close', lambda: None)
-    monkeypatch.setattr(parser, 'get_metadata', mock_get_metadata)
-
-    assert saca_las_mantecas(URL_A, parser) == SAMPLE_METADATA_BY_URL[URL_A]
-
-
-# pylint: disable-next=unused-variable
 def test_saca_las_mantecas_wiring(monkeypatch: pytest.MonkeyPatch) -> None:
     """Test `saca_las_mantecas()` wiring.
 
@@ -403,7 +363,8 @@ def test_saca_las_mantecas_wiring(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setattr(parser, 'close', mock_close)
     monkeypatch.setattr(parser, 'get_metadata', mock_get_metadata)
 
-    saca_las_mantecas(URL_A, parser)
+    result = saca_las_mantecas(URL_A, parser)
+    assert result == SAMPLE_METADATA_BY_URL[URL_A]
     assert recorded_calls == [
         ('retrieve_url', URL_A),
         ('feed', BASE_STRING),
