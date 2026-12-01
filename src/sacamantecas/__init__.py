@@ -678,6 +678,16 @@ class Gateway(ABC):
 class UnsupportedGateway(Gateway):
     """Represents an unsupported gateway."""
 
+    def generate_sink_path(self) -> Path:
+        """Return the source path itself since this gateway has no sink.
+
+        Some sources, like `.` or a drive root, have no file name, so a
+        sink path cannot be derived from them. It does not matter here,
+        because `save_metadata()` calls `get_urls()` first, which always
+        raises for this gateway type.
+        """
+        return self.source_path
+
     def _get_urls(self) -> list[Url]:
         """Raise, since this gateway type is not supported."""
         raise GatewayError(Messages.GATEWAY_ERROR_UNSUPPORTED_GATEWAY)
