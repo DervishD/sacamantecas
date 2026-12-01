@@ -2,7 +2,7 @@
 import inspect
 from typing import TYPE_CHECKING
 
-from sacamantecas import ExitCodes, main, Paths, Settings, TextFileGateway, Url
+from sacamantecas import ExitCodes, Gateway, main, Paths, Settings, TextFileGateway, Url
 
 if TYPE_CHECKING:
 
@@ -77,7 +77,7 @@ def test_main_end_to_end(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     missing_url = (tmp_path / 'missing.html').as_uri()
 
     source_path = tmp_path / 'urls.txt'
-    sink_path = source_path.with_stem(source_path.stem + '_out')
+    sink_path = source_path.with_stem(f'{source_path.stem}{Gateway.SINK_STEM}')
     source_path.write_text(
         f'{final_page_url}\n{missing_url}\n{redirect_once_url}\n{redirect_twice_url}\n{final_page_url}',
         encoding='utf-8',
