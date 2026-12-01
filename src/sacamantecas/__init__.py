@@ -118,7 +118,7 @@ class Messages(StrEnum):
     PROCESSING_GATEWAY = 'Procesando fuente: {}'
     STEP_LOADING_URLS = f'{MARKER}Obteniendo URLs'
     STEP_PROCESSING_URLS = f'{MARKER}Sacando las mantecas'
-    URLS_RESULT = '=> {}'
+    URLS_RESULT = '\n=> {}'
     URLS_RESULT_NONE = 'Ninguna URL procesada de un total de {1}'
     URLS_RESULT_ONE = '1 URL procesada de un total de {1}'
     URLS_RESULT_MANY = '{0} URLs procesadas de un total de {1}'
