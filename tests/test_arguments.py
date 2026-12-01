@@ -14,7 +14,7 @@ from sacamantecas import (
     UnsupportedGateway,
 )
 
-URL = 'https://host.domain.tld/page'
+URL = 'abcd://host.domain.tld/page'
 STEM = 'file_stem'
 
 
@@ -27,7 +27,12 @@ STEM = 'file_stem'
     pytest.param(
         f'{URL}.txt',
         SingleUrlGateway,
-        id='url_with_file_suffix',
+        id='url_with_text_suffix',
+    ),
+    pytest.param(
+        f'{URL}.xlsx',
+        SingleUrlGateway,
+        id='url_with_spreadsheet_suffix',
     ),
     pytest.param(
         f'{STEM}.txt',
