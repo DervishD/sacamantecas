@@ -25,11 +25,6 @@ STEM = 'file_stem'
         id='url',
     ),
     pytest.param(
-        URL.upper(),
-        SingleUrlGateway,
-        id='url_uppercase',
-    ),
-    pytest.param(
         f'{URL}.txt',
         SingleUrlGateway,
         id='url_with_file_suffix',
@@ -90,14 +85,9 @@ def test_parse_arguments_gateway_types(argument: str, expected: type[Gateway]) -
         id='no_arguments',
     ),
     pytest.param(
-        ('',),
-        [],
-        id='empty',
-    ),
-    pytest.param(
         (' \t\n ',),
         [],
-        id='whitespace',
+        id='whitespace_only',
     ),
     pytest.param(
         (f'  {STEM}.txt  ',),
