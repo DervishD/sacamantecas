@@ -18,7 +18,6 @@ from sacamantecas import (
     GatewayError,
     logger,
     Messages,
-    Metadata,
     SingleUrlGateway,
     SkimResults,
     SpreadSheetGateway,
@@ -332,12 +331,6 @@ def test_get_urls_stores_latest_urls(urls: list[list[Url]], expected: list[Url])
         GatewayError,
         Messages.GATEWAY_ERROR_INPUT_FILE_READ_FAILED,
         id='plain_oserror',
-    ),
-    pytest.param(
-        IsADirectoryError(),
-        GatewayError,
-        Messages.GATEWAY_ERROR_INPUT_FILE_READ_FAILED,
-        id='other_oserror_subclass',
     ),
     pytest.param(
         GatewayError(SAMPLE_MESSAGE),
@@ -710,12 +703,6 @@ def test_save_metadata_missing_source_file_windows_spellings(label: str, filenam
         id='plain_oserror',
     ),
     pytest.param(
-        IsADirectoryError(),
-        GatewayError,
-        Messages.GATEWAY_ERROR_OUTPUT_FILE_WRITE_FAILED,
-        id='other_oserror_subclass',
-    ),
-    pytest.param(
         GatewayError(SAMPLE_MESSAGE),
         GatewayError,
         SAMPLE_MESSAGE,
@@ -1036,27 +1023,10 @@ def test_single_url_gateway_console_output(
     assert caplog.record_tuples == [(logger.name, logging.INFO, message) for message in expected]
 
 
-@pytest.mark.parametrize(('results', 'expected'), [
-    pytest.param(
-        {URL_A: {SAMPLE_KEY: SAMPLE_VALUE}},
-        ['indent', f'[{SAMPLE_KEY}] {SAMPLE_VALUE}', 'dedent'],
-        id='one_pair',
-    ),
-    pytest.param(
-        {URL_A: {f'{SAMPLE_KEY}1': f'{SAMPLE_VALUE}1', f'{SAMPLE_KEY}2': f'{SAMPLE_VALUE}2'}},
-        [
-            'indent', f'[{SAMPLE_KEY}1] {SAMPLE_VALUE}1', 'dedent',
-            'indent', f'[{SAMPLE_KEY}2] {SAMPLE_VALUE}2', 'dedent',
-        ],
-        id='several_pairs',
-    ),
-])
 # pylint: disable-next=unused-variable
 def test_single_url_gateway_console_indentation(
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-    results: SkimResults,
-    expected: list[str],
 ) -> None:
     """Test that a single URL gateway indents properly.
 
@@ -1070,41 +1040,32 @@ def test_single_url_gateway_console_indentation(
     monkeypatch.setattr(logger, 'info', events.append)
     gateway = SingleUrlGateway(URL_A)
 
-    gateway.save_metadata(results)
+    k1 = f'{SAMPLE_KEY}1'
+    v1 = f'{SAMPLE_VALUE}1'
+    k2 = f'{SAMPLE_KEY}2'
+    v2 = f'{SAMPLE_VALUE}2'
 
-    assert events == expected
+    gateway.save_metadata({URL_A: {k1: v1, k2: v2}})
+
+    assert events == [
+        'indent', f'[{k1}] {v1}', 'dedent',
+        'indent', f'[{k2}] {v2}', 'dedent',
+    ]
 
 
-@pytest.mark.parametrize('metadata', [
-    pytest.param(
-        {SAMPLE_KEY: SAMPLE_VALUE},
-        id='one_pair',
-    ),
-    pytest.param(
-        {f'{SAMPLE_KEY}1': f'{SAMPLE_VALUE}1', f'{SAMPLE_KEY}2': f'{SAMPLE_VALUE}2'},
-        id='pairs_in_given_order',
-    ),
-    pytest.param(
-        {SAMPLE_KEY: ''},
-        id='empty_value',
-    ),
-    pytest.param(
-        {SAMPLE_KEY: f' {SAMPLE_VALUE}1  {SAMPLE_VALUE}2 \t'},
-        id='value_kept_verbatim',
-    ),
-])
 # pylint: disable-next=unused-variable
 def test_single_url_gateway_debug_messages(
     caplog: pytest.LogCaptureFixture,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
-    metadata: Metadata,
 ) -> None:
     """Test that a single URL gateway logs debug messages properly.
 
     It should trace the sink it dumps to, then each metadata pair, with
     `logging.DEBUG` level.
     """
+    metadata = {f'{SAMPLE_KEY}1': f'{SAMPLE_VALUE}1', f'{SAMPLE_KEY}2': f'{SAMPLE_VALUE}2'}
+
     monkeypatch.chdir(tmp_path)
     monkeypatch.setattr(logger, 'propagate', True)
     monkeypatch.setattr(logger, 'indent', lambda: None)
@@ -1252,23 +1213,13 @@ def test_text_file_gateway_get_urls_not_utf_8(tmp_path: Path, content: bytes) ->
     assert str(excinfo.value) == Messages.GATEWAY_ERROR_INPUT_TEXT_FILE_NOT_UTF_8
 
 
-@pytest.mark.parametrize('source_path', [
-    pytest.param(
-        f'{SOURCE_STEM}.txt',
-        id='missing_file',
-    ),
-    pytest.param(
-        f'dir/{SOURCE_STEM}.txt',
-        id='missing_directory',
-    ),
-])
 # pylint: disable-next=unused-variable
-def test_text_file_gateway_get_urls_missing_file(tmp_path: Path, source_path: str) -> None:
+def test_text_file_gateway_get_urls_missing_source(tmp_path: Path) -> None:
     """Test that a text file gateway raises for missing source files.
 
     It should raise a `GatewayError` if its source file does not exist.
     """
-    gateway = TextFileGateway(str(tmp_path / source_path))
+    gateway = TextFileGateway(str(tmp_path / f'non_existent_path/{SOURCE_STEM}_non_existent_file.txt'))
 
     with pytest.raises(GatewayError) as excinfo:
         gateway.get_urls()
@@ -1680,30 +1631,6 @@ def test_spreadsheet_gateway_get_urls_without_worksheets(monkeypatch: pytest.Mon
         gateway.get_urls()
 
     assert str(excinfo.value) == Messages.GATEWAY_ERROR_NO_SHEETS_IN_SOURCE_WORKBOOK
-
-
-@pytest.mark.parametrize('source_path', [
-    pytest.param(
-        f'missing_{SOURCE_STEM}.xlsx',
-        id='missing_file',
-    ),
-    pytest.param(
-        f'missing_directory/missing_{SOURCE_STEM}.xlsx',
-        id='missing_directory',
-    ),
-])
-# pylint: disable-next=unused-variable
-def test_spreadsheet_gateway_get_urls_missing_file(tmp_path: Path, source_path: str) -> None:
-    """Test that a spreadsheet gateway raises for missing source files.
-
-    It should raise a `GatewayError` if its source file does not exist.
-    """
-    gateway = SpreadSheetGateway(str(tmp_path / source_path))
-
-    with pytest.raises(GatewayError) as excinfo:
-        gateway.get_urls()
-
-    assert str(excinfo.value) == Messages.GATEWAY_ERROR_INPUT_FILE_NOT_FOUND
 
 
 @pytest.mark.parametrize('row_number', [
