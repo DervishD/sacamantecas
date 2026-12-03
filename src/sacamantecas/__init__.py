@@ -1168,7 +1168,7 @@ def load_inifile(inifile_path: Path) -> tuple[Settings, tuple[Profile, ...]]:
     inifile_parser.remove_section(UNNAMED_SECTION)
     profiles = parse_profiles({section: dict(inifile_parser[section]) for section in inifile_parser.sections()})
     if not profiles:
-        raise ProfileError(Messages.INIFILE_ERROR_NO_VALID_PROFILES.format(inifile_path))
+        raise IniFileError(Messages.INIFILE_ERROR_NO_VALID_PROFILES.format(inifile_path))
 
     for profile in profiles:
         logger.info(Messages.PROFILE_LABEL.format(profile.name, profile.parser))

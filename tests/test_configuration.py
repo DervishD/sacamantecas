@@ -397,13 +397,13 @@ def test_load_inifile(
     # No profiles.
     pytest.param(
         '',
-        ProfileError,
+        IniFileError,
         Messages.INIFILE_ERROR_NO_VALID_PROFILES.format('{}'),
         id='empty_file',
     ),
     pytest.param(
         SETTINGS_INI,
-        ProfileError,
+        IniFileError,
         Messages.INIFILE_ERROR_NO_VALID_PROFILES.format('{}'),
         id='only_settings',
     ),
