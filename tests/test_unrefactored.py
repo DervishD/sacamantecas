@@ -226,7 +226,7 @@ def test_unrefactored_strings() -> None:
     ),
 ])
 # pylint: disable-next=unused-variable
-def test_allowed_refactored_strings(
+def test_auditor_allows_allowed(
     monkeypatch: pytest.MonkeyPatch,
     allowed: list[str],
     stale: list[str],
@@ -268,7 +268,7 @@ def test_allowed_refactored_strings(
     ),
 ])
 # pylint: disable-next=unused-variable
-def test_docstrings(source: str, unrefactored: list[tuple[int, str]]) -> None:
+def test_auditor_ignores_docstrings(source: str, unrefactored: list[tuple[int, str]]) -> None:
     """Test that docstrings are ignored."""
     report = audit(source)
 
@@ -276,7 +276,7 @@ def test_docstrings(source: str, unrefactored: list[tuple[int, str]]) -> None:
 
 
 # pylint: disable-next=unused-variable
-def test_fields_outside_body() -> None:
+def test_auditor_handles_fields_outside_body() -> None:
     """Test that every node field is checked, not just body.
 
     This covers the case where node fields are visited by hand instead
@@ -296,7 +296,7 @@ def test_fields_outside_body() -> None:
     pytest.param('x = f"{foo(\'magic\')}"', [(1, "'magic'")], id='fstrings_bare_string_in_expression_is_magic'),
 ])
 # pylint: disable-next=unused-variable
-def test_fstrings(source: str, unrefactored: list[tuple[int, str]]) -> None:
+def test_auditor_ignores_some_fstrings(source: str, unrefactored: list[tuple[int, str]]) -> None:
     """Test f-string literals are ignored but expressions are not."""
     report = audit(source)
 
@@ -316,7 +316,7 @@ def test_fstrings(source: str, unrefactored: list[tuple[int, str]]) -> None:
     pytest.param("foo().QUOTED.format('magic')", [(1, "'magic'")], id='quoted_on_call_result'),
 ])
 # pylint: disable-next=unused-variable
-def test_quoted_format_calls(source: str, unrefactored: list[tuple[int, str]]) -> None:
+def test_auditor_handles_quoted_format_calls(source: str, unrefactored: list[tuple[int, str]]) -> None:
     """Test that `Auditor` handles `Messages.QUOTED` properly.
 
     Only `QUOTED.format()` and `Messages.QUOTED.format()` are allowed.
@@ -335,7 +335,7 @@ def test_quoted_format_calls(source: str, unrefactored: list[tuple[int, str]]) -
     pytest.param('EXAMPLES = ()', [], id='empty_tuple'),
 ])
 # pylint: disable-next=unused-variable
-def test_containers(source: str, unrefactored: list[tuple[int, str]]) -> None:
+def test_auditor_handles_containers(source: str, unrefactored: list[tuple[int, str]]) -> None:
     """Test `Auditor` supported containers handling."""
     report = audit(source)
 
@@ -349,7 +349,7 @@ def test_containers(source: str, unrefactored: list[tuple[int, str]]) -> None:
     pytest.param("MAPPING = {**foo('magic')}", [(1, "'magic'")], id='dict_unpacked_expr_with_bare_string'),
 ])
 # pylint: disable-next=unused-variable
-def test_dicts(source: str, unrefactored: list[tuple[int, str]]) -> None:
+def test_auditor_handles_dicts(source: str, unrefactored: list[tuple[int, str]]) -> None:
     """Test `ast.Dict` nodes handling."""
     report = audit(source)
 
