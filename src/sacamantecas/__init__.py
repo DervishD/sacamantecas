@@ -330,7 +330,10 @@ class BaseParser(HTMLParser):
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         """Handle opening tags."""
-        logger.debug(Debug.HTML_START_TAG.format(tag, ' ' * bool(attrs), ' '.join((f'{k}="{v}"' for k, v in attrs))))
+        logger.debug(
+            Debug.HTML_START_TAG.format(tag, ' ' * bool(attrs), ' '.join((f'{k}="{v}"' for k, v in attrs))),
+            stacklevel=2,
+        )
 
     def handle_data(self, data: str) -> None:
         """Handle data."""
@@ -367,21 +370,21 @@ class BaseParser(HTMLParser):
     def commit_metadata(self) -> None:
         """Commit found metadata, handling missing parts."""
         if not self.current_k and not self.current_v:
-            logger.debug(Debug.METADATA_IS_EMPTY)
+            logger.debug(Debug.METADATA_IS_EMPTY, stacklevel=2)
         if self.current_k and not self.current_v:
-            logger.debug(Debug.METADATA_MISSING_VALUE.format(self.current_k))
+            logger.debug(Debug.METADATA_MISSING_VALUE.format(self.current_k), stacklevel=2)
         if not self.current_k and self.current_v:
             self.current_k = self.last_k or self.EMPTY_KEY_PLACEHOLDER
-            logger.debug(Debug.METADATA_MISSING_KEY.format(self.current_k))
+            logger.debug(Debug.METADATA_MISSING_KEY.format(self.current_k), stacklevel=2)
         if self.current_k and self.current_v:
             if self.current_k not in self.retrieved_metadata:
                 self.retrieved_metadata[self.current_k] = []
             # A set is not used below, to preserve order.
             if self.current_v in self.retrieved_metadata[self.current_k]:
-                logger.debug(Debug.METADATA_DUPLICATE.format(self.current_k, self.current_v))
+                logger.debug(Debug.METADATA_DUPLICATE.format(self.current_k, self.current_v), stacklevel=2)
             else:
                 self.retrieved_metadata[self.current_k].append(self.current_v)
-                logger.debug(Debug.METADATA_OK.format(self.current_k, self.current_v))
+                logger.debug(Debug.METADATA_OK.format(self.current_k, self.current_v), stacklevel=2)
         self.current_k = self.DEFAULT_K
         self.current_v = self.DEFAULT_V
 
@@ -922,12 +925,12 @@ class SpreadSheetGateway(Gateway):
         url = None
         for cell in row:
             if cell.data_type != CELLTYPE_STRING:
-                logger.debug(Debug.NONSTRING_CELL.format(cell.coordinate))
+                logger.debug(Debug.NONSTRING_CELL.format(cell.coordinate), stacklevel=2)
                 continue
             value = str(cell.value).strip()
             if is_url(value):
                 url = value
-                logger.debug(Debug.URL_FOUND_IN_CELL.format(cell.coordinate, url))
+                logger.debug(Debug.URL_FOUND_IN_CELL.format(cell.coordinate, url), stacklevel=2)
                 break  # Only the FIRST URL found is considered.
         return url
 
@@ -953,10 +956,10 @@ class SpreadSheetGateway(Gateway):
         for key, value in metadata.items():
             if key not in known_metadata:
                 column_header = self.ADDED_METADATA_COLUMN_HEADER.format(key)
-                logger.debug(Debug.NEW_METADATA_FOUND.format(key))
+                logger.debug(Debug.NEW_METADATA_FOUND.format(key), stacklevel=2)
                 column = sheet.max_column + 1
                 known_metadata[key] = column
-                logger.debug(Debug.METADATA_STORED_IN_COLUMN.format(key, get_column_letter(column)))
+                logger.debug(Debug.METADATA_STORED_IN_COLUMN.format(key, get_column_letter(column)), stacklevel=2)
                 cell = sheet.cell(row=1, column=column, value=column_header)
                 cell.font = Font(name=self.HEADER_FONT)
                 cell.fill = PatternFill(fgColor=self.HEADER_COLOR, fill_type=self.HEADER_FILL_TYPE)
@@ -983,7 +986,7 @@ class SpreadSheetGateway(Gateway):
                 # column affects ALL the following ones whose index is
                 # less than *max*… So, it's better to fix that field.
                 sheet.column_dimensions[get_column_letter(column)].max = column
-            logger.debug(Debug.DUMPING_METADATA_K_V.format(key, value))
+            logger.debug(Debug.DUMPING_METADATA_K_V.format(key, value), stacklevel=2)
             # There is a one row offset because of the added headers.
             cell = sheet.cell(row + 1, known_metadata[key], value=value)
             # Metadata values are always written as text (strings).
@@ -1154,6 +1157,7 @@ def load_inifile(inifile_path: Path) -> tuple[Settings, tuple[Profile, ...]]:
         raise IniFileError(Messages.INIFILE_ERROR_WRONG_SYNTAX.format(errorname, inifile_path)) from exc
 
     if inifile_parser.has_section(UNNAMED_SECTION) and inifile_parser[UNNAMED_SECTION]:
+        logger.debug(Debug.PARSING_SETTINGS)
         settings = parse_settings(dict(inifile_parser[UNNAMED_SECTION]))
     else:
         # NOTE: this is **NOT** considered an error because for now, all
@@ -1166,6 +1170,7 @@ def load_inifile(inifile_path: Path) -> tuple[Settings, tuple[Profile, ...]]:
         logger.info(Messages.SETTING_LABEL.format(key, value))
 
     inifile_parser.remove_section(UNNAMED_SECTION)
+    logger.debug(Debug.PARSING_PROFILES)
     profiles = parse_profiles({section: dict(inifile_parser[section]) for section in inifile_parser.sections()})
     if not profiles:
         raise IniFileError(Messages.INIFILE_ERROR_NO_VALID_PROFILES.format(inifile_path))
@@ -1193,7 +1198,6 @@ def parse_settings(contents: dict[str, str]) -> Settings:
     """
     settings: dict[str, int] = {}
     known_keys = {field.name for field in fields(Settings)}
-    logger.debug(Debug.PARSING_SETTINGS)
 
     if extra_keys := [key for key in contents if key not in known_keys]:
         key_list = Messages.LIST_SEPARATOR.join(Messages.QUOTED.format(key) for key in extra_keys)
@@ -1239,7 +1243,7 @@ def parse_profiles(contents: dict[str, dict[str, str]]) -> tuple[Profile, ...]:
     url_pattern_key = 'url'
     profiles: list[Profile] = []
     parsers = [parser() for parser in BaseParser.__subclasses__()]
-    logger.debug(Debug.PARSING_PROFILES)
+
     for profile_name, profile_contents in contents.items():
         if not profile_contents:
             raise ProfileError(Messages.PROFILE_ERROR_EMPTY_PROFILE.format(profile_name))
@@ -1386,7 +1390,7 @@ def get_parser(url: Url, profiles: tuple[Profile, ...]) -> BaseParser:
     """
     for profile in profiles:
         if profile.url_pattern.search(url):
-            logger.debug(Debug.PROFILE_ID.format(profile.name, type(profile.parser).__name__))
+            logger.debug(Debug.PROFILE_ID.format(profile.name, type(profile.parser).__name__), stacklevel=2)
             profile.parser.configure(profile.parser_config)
             return profile.parser
     raise ProfileError(Messages.PROFILE_ERROR_NO_MATCHING_PROFILE)
@@ -1464,6 +1468,7 @@ def retrieve_url(url: Url) -> str:
             charset = response.headers.get_content_charset()
         current_url = get_redirected_url(contents, current_url)
         if current_url:
+            logger.debug(Debug.REDIRECTED_URL.format(current_url))
             redirections += 1
             if redirections > max_redirections:
                 raise TooManyRedirectionsError(max_redirections)
@@ -1535,9 +1540,7 @@ def get_redirected_url(contents: bytes, base_url: Url) -> Url | None:
             continue
         if match := re.search(target_re, meta_tag.group(0), re.IGNORECASE):
             target_url = unescape(match.group(1).decode('ascii', errors='replace'))
-            redirected_url = urljoin(base_url, target_url)
-            logger.debug(Debug.REDIRECTED_URL.format(redirected_url))
-            return redirected_url
+            return urljoin(base_url, target_url)
     return None
 
 
@@ -1572,7 +1575,7 @@ def detect_html_charset(contents: bytes) -> str:
         if match := re.search(charset_re, meta_tag.group(0), re.IGNORECASE):
             logger.debug(Debug.CHARSET_FROM_META)
             return match.group(1).decode('ascii')
-    logger.debug(Debug.CHARSET_FROM_DEFAULT)
+    logger.debug(Debug.CHARSET_FROM_DEFAULT, stacklevel=2)
     return fallback_charset
 
 
@@ -1656,7 +1659,7 @@ def log_exception(exc: Exception) -> None:
 
     If *exc* has `__context__` it is dumped, too.
     """
-    logger.debug(Debug.EXCEPTION_LOG.format(type(exc).__name__))
+    logger.debug(Debug.EXCEPTION_LOG.format(type(exc).__name__), stacklevel=2)
     if exc.__context__:
         message = Debug.EXCEPTION_LOG_CONTEXT.format(
             type(exc.__context__).__name__,
@@ -1665,7 +1668,7 @@ def log_exception(exc: Exception) -> None:
         )
     else:
         message = Debug.EXCEPTION_LOG_NO_CONTEXT
-    logger.debug(message)
+    logger.debug(message, stacklevel=2)
 
 
 def error(message: str) -> None:
@@ -1694,7 +1697,7 @@ def error(message: str) -> None:
     heading, _, remaining = processed_message.partition('\n')
     heading = f'{Messages.ERROR_PREFIX}{lowercase_first_letter(heading)}'
     indentation = ' ' * (Messages.ERROR_PREFIX.strip().index(' ') + 1)  # Location of first space after non-whitespace.
-    logger.error(format_message(heading, remaining, indentation=indentation))
+    logger.error(format_message(heading, remaining, indentation=indentation), stacklevel=2)
 
 
 def warning(message: str) -> None:
@@ -1709,7 +1712,7 @@ def warning(message: str) -> None:
     `logger.warning()`.
     """
     processed_message = lowercase_first_letter(message if message.strip() else Messages.WARNING_DEFAULT_MESSAGE)
-    logger.warning('%s', f'{Messages.WARNING_PREFIX}{processed_message}')
+    logger.warning('%s', f'{Messages.WARNING_PREFIX}{processed_message}', stacklevel=2)
 
 
 def lowercase_first_letter(message: str) -> str:
