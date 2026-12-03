@@ -6,7 +6,7 @@ This document is based on the [DervishD changelog specification](https://gist.gi
 This project versioning scheme complies with the `Python Packaging Authority` [version specifiers](https://packaging.python.org/en/latest/specifications/version-specifiers/) as defined by the `Python Packaging User Guide`.
 
 
-## [Development]
+## [5.5.0] 2026-12-03
 ### Changed
 - Include `CHANGELOG.md` and `README.md` in released ZIP file
 - Add `legion` dependency
