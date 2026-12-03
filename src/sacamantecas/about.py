@@ -2,9 +2,9 @@
 
 # pylint: disable=unused-variable
 PROGRAM_NAME = 'sacamantecas'
-VERSION = '5.5.0'
-BUILD = '5.5.0'
-DEVELOPMENT_MODE = not bool('5.5.0')
+VERSION = '5.5.1'
+BUILD = '5.5.1'
+DEVELOPMENT_MODE = not bool('5.5.1')
 REPOSITORY = 'https://github.com/DervishD/sacamantecas'
 DEPENDENCIES = ['legion @ git+https://github.com/DervishD/legion.git@v3.0.6', 'openpyxl==3.1.5']
-USER_AGENT = 'sacamantecas/5.5.0 (bot; +https://github.com/DervishD/sacamantecas)'
+USER_AGENT = 'sacamantecas/5.5.1 (bot; +https://github.com/DervishD/sacamantecas)'
