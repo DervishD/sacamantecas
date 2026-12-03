@@ -108,8 +108,8 @@ class Messages(StrEnum):
     PRESS_ANY_KEY = '\nPulse cualquier tecla para continuar...'
     PROGRAM_BANNER = f'{PROGRAM_NAME} versión {BUILD if DEVELOPMENT_MODE else VERSION} ({REPOSITORY})'
     PROCESS_DONE = 'Proceso finalizado'
-    DEFAULT_ERROR_MESSAGE = 'No hay más información sobre el error'
-    DEFAULT_WARNING_MESSAGE = 'No hay más información sobre el aviso'
+    ERROR_DEFAULT_MESSAGE = 'No hay más información sobre el error'
+    WARNING_DEFAULT_MESSAGE = 'No hay más información sobre el aviso'
 
     # Main loop messages.
     LOADING_INIFILE = f'Leyendo fichero de configuración {QUOTED}'
@@ -1672,7 +1672,7 @@ def error(message: str) -> None:
     """Preprocess and log error *message*.
 
     If *message* is empty or consists **ONLY** of whitespace, including
-    newlines, the default explanation `Messages.DEFAULT_ERROR_MESSAGE`
+    newlines, the default explanation `Messages.ERROR_DEFAULT_MESSAGE`
     is used instead. Any other message is used as it is.
 
     The message is split into two parts: a heading (its first line) and
@@ -1690,7 +1690,7 @@ def error(message: str) -> None:
     The result is then logged using `logger.error()`.
     """
     logger.set_indent(0)
-    processed_message = message if message.strip() else Messages.DEFAULT_ERROR_MESSAGE
+    processed_message = message if message.strip() else Messages.ERROR_DEFAULT_MESSAGE
     heading, _, remaining = processed_message.partition('\n')
     heading = f'{Messages.ERROR_PREFIX}{lowercase_first_letter(heading)}'
     indentation = ' ' * (Messages.ERROR_PREFIX.strip().index(' ') + 1)  # Location of first space after non-whitespace.
@@ -1701,14 +1701,14 @@ def warning(message: str) -> None:
     """Preprocess and log warning *message*.
 
     If *message* is empty or consists **ONLY** of whitespace the default
-    explanation `Messages.DEFAULT_WARNING_MESSAGE` is used instead. Any
+    explanation `Messages.WARNING_DEFAULT_MESSAGE` is used instead. Any
     other message is used as it is, without stripping its whitespace.
 
     The first alphabetic character of the resulting text is lowercased,
     a fixed prefix is prepended to it, and the result is logged using
     `logger.warning()`.
     """
-    processed_message = lowercase_first_letter(message if message.strip() else Messages.DEFAULT_WARNING_MESSAGE)
+    processed_message = lowercase_first_letter(message if message.strip() else Messages.WARNING_DEFAULT_MESSAGE)
     logger.warning('%s', f'{Messages.WARNING_PREFIX}{processed_message}')
 
 

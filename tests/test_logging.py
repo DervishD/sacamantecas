@@ -24,8 +24,6 @@ if TYPE_CHECKING:
     from pathlib import Path
 
 
-LOWERCASE_DEFAULT_ERROR_MESSAGE = lowercase_first_letter(Messages.DEFAULT_ERROR_MESSAGE)
-LOWERCASE_DEFAULT_WARNING_MESSAGE = lowercase_first_letter(Messages.DEFAULT_WARNING_MESSAGE)
 KEYBOARD_INTERRUPT_MESSAGE = f'{Messages.WARNING_PREFIX}{lowercase_first_letter(Messages.WARNING_KEYBOARD_INTERRUPT)}'
 
 ERROR_INDENTATION = ' ' * (Messages.ERROR_PREFIX.strip().index(' ') + 1)
@@ -134,8 +132,8 @@ def test_error_loglevel(caplog: pytest.LogCaptureFixture) -> None:
     pytest.param('Heading\nMsg\nDetail', f'heading\n{ERROR_INDENTATION}Msg\n{ERROR_INDENTATION}Detail', id='multiline'),
     pytest.param('Heading\n\nDetail', f'heading\n\n{ERROR_INDENTATION}Detail', id='holed_multiline'),
     pytest.param('Heading\n\n', 'heading', id='multiline_empty_tail'),
-    pytest.param('', LOWERCASE_DEFAULT_ERROR_MESSAGE, id='empty'),
-    pytest.param(' \t\n \t\n', LOWERCASE_DEFAULT_ERROR_MESSAGE, id='whitespace_only'),
+    pytest.param('', lowercase_first_letter(Messages.ERROR_DEFAULT_MESSAGE), id='empty'),
+    pytest.param(' \t\n \t\n', lowercase_first_letter(Messages.ERROR_DEFAULT_MESSAGE), id='whitespace_only'),
 ])
 # pylint: disable-next=unused-variable
 def test_error_helper(configured_logger: pytest.CaptureFixture[str], message: str, expected: str) -> None:
@@ -204,8 +202,8 @@ def test_warning_loglevel(caplog: pytest.LogCaptureFixture) -> None:
 
 @pytest.mark.parametrize(('message', 'expected'), [
     pytest.param('Normal message', 'normal message', id='normal'),
-    pytest.param('', LOWERCASE_DEFAULT_WARNING_MESSAGE, id='empty'),
-    pytest.param(' \t\n \t\n', LOWERCASE_DEFAULT_WARNING_MESSAGE, id='whitespace_only'),
+    pytest.param('', lowercase_first_letter(Messages.WARNING_DEFAULT_MESSAGE), id='empty'),
+    pytest.param(' \t\n \t\n', lowercase_first_letter(Messages.WARNING_DEFAULT_MESSAGE), id='whitespace_only'),
     pytest.param('   Leading whitespace', '   leading whitespace', id='leading_whitespace'),
     pytest.param('Multiline message\nAnother line\nEnd.', 'multiline message\nAnother line\nEnd.', id='multiline'),
 ])
